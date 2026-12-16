@@ -2,7 +2,7 @@
 
 Makine Öğrenmesine Giriş dersi dönem projesi.
 
-**Öğrenci:** Zeynep Pınarlı — Öğrenci no: `<<ÖĞRENCİ NO>>`
+**Öğrenci:** Zeynep Pınarlı — Öğrenci no: 1306220076
 
 ## Problem
 

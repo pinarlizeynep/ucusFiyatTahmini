@@ -1,7 +1,7 @@
 # Uçuş Fiyatı Tahmini — Proje Raporu
 
-**Ders:** Makine Öğrenmesine Giriş
-**Öğrenci:** Zeynep Pınarlı — `<<ÖĞRENCİ NO>>`
+**Ders:** Makine Öğrenmesine Giriş\
+**Öğrenci:** Zeynep Pınarlı — 1306220076\
 **Kod:** bu repo (çalıştırma adımları README'de)
 
 ---
