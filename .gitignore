@@ -1,0 +1,14 @@
+# Veri seti Kaggle'dan indirilir, repoya konmaz (büyük ve lisansı Kaggle'da)
+data/*.csv
+data/*.zip
+
+# Random Forest modeli çok büyük olur; sadece uygulamada kullanılan model repoda tutulur
+models/*.joblib
+!models/model.joblib
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
