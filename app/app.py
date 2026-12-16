@@ -62,7 +62,7 @@ with st.sidebar:
     st.header("Model karşılaştırması")
     st.write(f"Uygulamada kullanılan model: **{meta['model_name']}**")
     table = pd.DataFrame(meta["metrics"]).set_index("Model")
-    cols = ["CV RMSE (ayarlı)", "Test MAE", "Test RMSE", "Test R2", "Test MAPE %"]
+    cols = ["CV RMSE (seçilen)", "Test MAE", "Test RMSE", "Test R2", "Test MAPE %"]
     st.dataframe(table[cols].style.format("{:,.2f}"), width="stretch")
     st.caption("Model, test skoruna değil çapraz doğrulama (CV) RMSE'sine göre seçildi.")
     st.write("Seçilen modelin sınıfa göre test MAE'si:")
@@ -72,13 +72,18 @@ with st.sidebar:
 st.subheader("Uçuş bilgileri")
 c1, c2, c3 = st.columns(3)
 with c1:
-    airline = st.selectbox("Havayolu", opt["airline"])
-    source = st.selectbox("Kalkış şehri", opt["source_city"])
-    destination = st.selectbox("Varış şehri", opt["destination_city"], index=1)
+    # Varsayılanlar veri setindeki tipik bir uçuş: Vistara, Delhi -> Mumbai, 1 aktarma
+    def idx(options, value):
+        return options.index(value) if value in options else 0
+
+    airline = st.selectbox("Havayolu", opt["airline"], index=idx(opt["airline"], "Vistara"))
+    source = st.selectbox("Kalkış şehri", opt["source_city"], index=idx(opt["source_city"], "Delhi"))
+    destination = st.selectbox("Varış şehri", opt["destination_city"],
+                               index=idx(opt["destination_city"], "Mumbai"))
 with c2:
     dep = st.selectbox("Kalkış zamanı", opt["departure_time"], format_func=TIME_LABELS.get)
     arr = st.selectbox("Varış zamanı", opt["arrival_time"], format_func=TIME_LABELS.get)
-    stops = st.selectbox("Aktarma", opt["stops"], format_func=STOP_LABELS.get)
+    stops = st.selectbox("Aktarma", opt["stops"], index=1, format_func=STOP_LABELS.get)
 with c3:
     cls = st.radio("Sınıf", opt["class"], format_func=CLASS_LABELS.get, horizontal=True)
     # Süre alanını o güzergâh ve aktarma sayısı için eğitim verisindeki medyanla doldur
@@ -92,6 +97,13 @@ with c3:
 if source == destination:
     st.warning("Kalkış ve varış şehri aynı olamaz.")
     st.stop()
+if cls == "Business" and airline not in meta.get("business_airlines", [airline]):
+    st.warning(f"Veri setinde {airline} için Business sınıfı uçuş yok; model bu durumu hiç "
+               f"görmedi, tahmin güvenilir olmaz. Business uçuşu olan havayolları: "
+               f"{', '.join(meta['business_airlines'])}.")
+elif f"{airline}|{source}|{destination}|{stops}|{cls}" not in set(meta.get("seen_combos", [])):
+    st.info("Bu havayolu, güzergâh, aktarma ve sınıf birleşimi eğitim verisinde yok. Model "
+            "benzer uçuşlardan genelleme yapıyor; tahmini dikkatli yorumla.")
 
 
 def make_row(days):

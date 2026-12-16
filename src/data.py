@@ -29,13 +29,16 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     if missing:
         raise ValueError(f"Veri setinde beklenen sütunlar yok: {sorted(missing)}")
 
-    df = df.drop(columns=[c for c in ["Unnamed: 0", "flight"] if c in df.columns])
+    # Tekrar kontrolü uçuş kodu silinmeden ÖNCE yapılır. Uçuş kodu dahil birebir aynı
+    # satır, aynı kaydın iki kez yazılması demektir ve atılır (bu veri setinde 0 tane).
+    # Uçuş kodu silindikten sonra aynı görünen ~2.200 satır ise aslında FARKLI uçuşlar
+    # (aynı güzergâh, saat ve fiyat); gerçek gözlemler oldukları için tutulur.
+    df = df.drop(columns=[c for c in ["Unnamed: 0"] if c in df.columns])
+    df = df.drop_duplicates()
+    df = df.drop(columns=["flight"])
 
-    # Eksik değer varsa o satırları at (bu veri setinde eksik değer beklenmiyor, kontrol amaçlı)
-    df = df.dropna()
-
-    # Aynı özelliklere ve aynı fiyata sahip satırlar modele yeni bilgi katmaz
-    df = df.drop_duplicates().reset_index(drop=True)
+    # Eksik değer varsa o satırları at (bu veri setinde eksik değer yok, kontrol amaçlı)
+    df = df.dropna().reset_index(drop=True)
     return df
 
 

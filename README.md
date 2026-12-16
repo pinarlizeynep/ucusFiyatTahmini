@@ -65,4 +65,15 @@ streamlit run app/app.py
 
 ## Sonuçlar
 
-<<SONUÇ TABLOSU>>
+Test seti (60.031 uçuş) sonuçları. Model seçimi çapraz doğrulama (CV) RMSE'sine göre yapıldı.
+
+| Model | CV RMSE | Test MAE | Test RMSE | Test R² | Test MAPE |
+|---|---|---|---|---|---|
+| Ridge (log hedef) | 7.792 | 4.607 | 7.878 | 0,880 | %26,1 |
+| Random Forest | 3.211 | **1.077** | 2.764 | 0,985 | **%6,9** |
+| **LightGBM** (uygulamada) | **3.138** | 1.400 | **2.599** | **0,987** | %11,5 |
+
+Hiperparametre araması LightGBM'in CV hatasını %21 azalttı; Random Forest'ta arama varsayılan
+ayarları geçemediği için varsayılan ayarlar kullanıldı. Ayrıntılar ve grafikler raporda.
+
+![Gerçek ve tahmin](results/figures/pred_vs_actual.png)

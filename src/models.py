@@ -54,6 +54,11 @@ def make_lightgbm():
     return build_pipeline(model, scale_numeric=False)
 
 
+# Arama alanları hakkında not: ilk denemede en iyi değerler alanın KENARINDA çıktı
+# (Ridge alpha=100, LightGBM learning_rate=0.2 ve min_child_samples=10) ve Random Forest'ta
+# ayarlı model varsayılandan kötü çıktı, çünkü varsayılan max_depth=None alanda yoktu.
+# En iyi değer kenardaysa daha iyisi alanın dışında olabilir; bu yüzden alanlar genişletildi.
+#
 # Her model için: kurucu fonksiyon, arama alanı, arama türü ve deneme sayısı.
 # Parametre adlarındaki önekler Pipeline adımlarından geliyor:
 #   "model__n_estimators"  -> Pipeline içindeki "model" adımının n_estimators'ı
@@ -64,7 +69,7 @@ MODELS = {
         # Ridge'in tek önemli parametresi alpha (ceza gücü). Tek parametre olduğu için
         # tüm değerleri tek tek denemek (grid search) ucuz.
         "search": "grid",
-        "params": {"regressor__model__alpha": [0.01, 0.1, 1, 10, 100]},
+        "params": {"regressor__model__alpha": [0.01, 0.1, 1, 10, 100, 1000]},
         "n_iter": None,
     },
     "Random Forest": {
@@ -72,7 +77,7 @@ MODELS = {
         "search": "random",
         "params": {
             "model__n_estimators": [100, 200, 300],  # ağaç sayısı
-            "model__max_depth": [10, 15, 20, 25, 30],  # ağacın en fazla derinliği
+            "model__max_depth": [10, 20, 30, None],  # ağacın en fazla derinliği (None = sınırsız, varsayılan)
             "model__min_samples_leaf": [1, 2, 5, 10],  # bir yaprakta en az kaç örnek
             "model__max_features": [0.3, 0.5, 0.7, 1.0],  # her bölünmede bakılan özellik oranı
         },
@@ -83,12 +88,12 @@ MODELS = {
         "search": "random",
         "params": {
             "model__n_estimators": [300, 500, 800, 1000, 1500],  # ağaç (iterasyon) sayısı
-            "model__learning_rate": [0.01, 0.03, 0.05, 0.1, 0.2],  # her ağacın katkı çarpanı
+            "model__learning_rate": [0.01, 0.05, 0.1, 0.2, 0.3],  # her ağacın katkı çarpanı
             "model__num_leaves": [31, 63, 127, 255],  # bir ağaçtaki en fazla yaprak
-            "model__min_child_samples": [10, 20, 50, 100],  # bir yaprakta en az kaç örnek
+            "model__min_child_samples": [5, 10, 20, 50],  # bir yaprakta en az kaç örnek
             "model__subsample": [0.6, 0.8, 1.0],  # her ağaçta kullanılan satır oranı
             "model__colsample_bytree": [0.6, 0.8, 1.0],  # her ağaçta kullanılan sütun oranı
         },
-        "n_iter": 25,
+        "n_iter": 30,
     },
 }

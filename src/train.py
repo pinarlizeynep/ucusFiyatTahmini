@@ -61,16 +61,28 @@ def tune(name, spec, X_sample, y_sample, cv, quick):
     search.fit(X_sample, y_sample)
     search_time = time.perf_counter() - t0
 
-    print(f"  varsayılan CV RMSE: {default_rmse:,.0f} | ayarlı CV RMSE: {-search.best_score_:,.0f}"
+    tuned_rmse = -search.best_score_
+    print(f"  varsayılan CV RMSE: {default_rmse:,.0f} | aramanın en iyisi CV RMSE: {tuned_rmse:,.0f}"
           f" | arama süresi: {search_time:,.0f} sn")
-    print(f"  en iyi parametreler: {search.best_params_}")
+
+    # Varsayılan ayarlar da bir aday sayılır. Rastgele arama alanın sadece bir kısmını denediği
+    # için varsayılan kombinasyona hiç denk gelmeyebilir ve ondan kötü kalabilir. O durumda
+    # (yine CV skoruna bakarak) varsayılanı seçeriz; test setine hiç bakılmaz.
+    if default_rmse <= tuned_rmse:
+        best_params, best_rmse = {}, default_rmse
+        print("  arama varsayılanı geçemedi -> varsayılan ayarlar kullanılacak")
+    else:
+        best_params, best_rmse = search.best_params_, tuned_rmse
+    print(f"  seçilen parametreler: {best_params or 'varsayılan'}")
 
     cv_table = pd.DataFrame(search.cv_results_)
     cv_table.insert(0, "model", name)
     return {
         "default_cv_rmse": default_rmse,
-        "tuned_cv_rmse": -search.best_score_,
-        "best_params": search.best_params_,
+        "search_best_cv_rmse": tuned_rmse,
+        "tuned_cv_rmse": best_rmse,
+        "best_params": best_params,
+        "search_best_params": search.best_params_,
         "search_time_s": search_time,
         "cv_table": cv_table,
     }
@@ -90,8 +102,19 @@ def build_metadata(df_train: pd.DataFrame, chosen: str, metrics: pd.DataFrame, c
     med = df_train.groupby(["source_city", "destination_city", "stops"])["duration"].median()
     duration_median = {f"{s}|{d}|{st}": round(float(v), 2) for (s, d, st), v in med.items()}
 
+    # Business sınıfı veri setinde sadece bazı havayollarında var (Air_India, Vistara).
+    # Uygulama başka bir havayolu için Business seçilirse uyarı verir.
+    business_airlines = sorted(df_train.loc[df_train["class"] == "Business", "airline"].unique().tolist())
+
+    # Eğitim verisinde gerçekten görülen (havayolu, kalkış, varış, aktarma, sınıf) birleşimleri.
+    # Görülmemiş bir birleşim için model ekstrapolasyon yapar; uygulama bunu kullanıcıya söyler.
+    combos = sorted("|".join(t) for t in df_train[
+        ["airline", "source_city", "destination_city", "stops", "class"]].drop_duplicates().itertuples(index=False))
+
     return {
         "model_name": chosen,
+        "business_airlines": business_airlines,
+        "seen_combos": combos,
         "options": options,
         "duration_range": [float(df_train["duration"].min()), float(df_train["duration"].max())],
         "days_left_range": [int(df_train["days_left"].min()), int(df_train["days_left"].max())],
@@ -130,7 +153,8 @@ def main():
         # 2) Varsayılan CV + arama
         res = tune(name, spec, X_sample, y_sample, cv, args.quick)
         cv_tables.append(res["cv_table"])
-        best_params[name] = res["best_params"]
+        best_params[name] = {"seçilen": res["best_params"] or "varsayılan",
+                             "aramanın en iyisi": res["search_best_params"]}
 
         # 3) En iyi ayarlarla tüm eğitim setinde yeniden eğit
         model = clone(spec["factory"]()).set_params(**res["best_params"])
@@ -148,7 +172,8 @@ def main():
         rows.append({
             "Model": name,
             "CV RMSE (varsayılan)": res["default_cv_rmse"],
-            "CV RMSE (ayarlı)": res["tuned_cv_rmse"],
+            "CV RMSE (aramanın en iyisi)": res["search_best_cv_rmse"],
+            "CV RMSE (seçilen)": res["tuned_cv_rmse"],
             "Test MAE": m["MAE"],
             "Test RMSE": m["RMSE"],
             "Test R2": m["R2"],
@@ -179,7 +204,7 @@ def main():
 
     # 5) Model seçimi: TEST skoruna değil, CV skoruna göre.
     # Test setine bakarak seçim yapmak, test setini de "eğitimin" bir parçası yapar (sızıntı).
-    ranking = metrics["CV RMSE (ayarlı)"].sort_values().index.tolist()
+    ranking = metrics["CV RMSE (seçilen)"].sort_values().index.tolist()
     chosen = None
     for name in ranking:
         joblib.dump(fitted[name], config.MODEL_PATH, compress=3)

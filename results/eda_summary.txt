@@ -1,0 +1,99 @@
+Boyut: (300153, 12)
+
+<class 'pandas.DataFrame'>
+RangeIndex: 300153 entries, 0 to 300152
+Data columns (total 12 columns):
+ #   Column            Non-Null Count   Dtype  
+---  ------            --------------   -----  
+ 0   Unnamed: 0        300153 non-null  int64  
+ 1   airline           300153 non-null  str    
+ 2   flight            300153 non-null  str    
+ 3   source_city       300153 non-null  str    
+ 4   departure_time    300153 non-null  str    
+ 5   stops             300153 non-null  str    
+ 6   arrival_time      300153 non-null  str    
+ 7   destination_city  300153 non-null  str    
+ 8   class             300153 non-null  str    
+ 9   duration          300153 non-null  float64
+ 10  days_left         300153 non-null  int64  
+ 11  price             300153 non-null  int64  
+dtypes: float64(1), int64(3), str(8)
+memory usage: 42.9 MB
+
+Eksik değer sayısı:
+Unnamed: 0          0
+airline             0
+flight              0
+source_city         0
+departure_time      0
+stops               0
+arrival_time        0
+destination_city    0
+class               0
+duration            0
+days_left           0
+price               0
+
+Tekrar eden satır (sıra no hariç): 0
+Tekrar eden satır (sıra no ve uçuş kodu hariç): 2213
+
+Sayısal özet:
+        duration  days_left      price
+count  300153.00  300153.00  300153.00
+mean       12.22      26.00   20889.66
+std         7.19      13.56   22697.77
+min         0.83       1.00    1105.00
+25%         6.83      15.00    4783.00
+50%        11.25      26.00    7425.00
+75%        16.17      38.00   42521.00
+max        49.83      49.00  123071.00
+
+Sınıfa göre fiyat:
+             count     mean      std  ...      50%      75%       max
+class                                 ...                            
+Business   93487.0  52540.0  12969.0  ...  53164.0  60396.0  123071.0
+Economy   206666.0   6572.0   3744.0  ...   5772.0   7746.0   42349.0
+
+[2 rows x 8 columns]
+
+airline dağılımı:
+airline
+Vistara      127859
+Air_India     80892
+Indigo        43120
+GO_FIRST      23173
+AirAsia       16098
+SpiceJet       9011
+
+source_city dağılımı:
+source_city
+Delhi        61343
+Mumbai       60896
+Bangalore    52061
+Kolkata      46347
+Hyderabad    40806
+Chennai      38700
+
+stops dağılımı:
+stops
+one            250863
+zero            36004
+two_or_more     13286
+
+class dağılımı:
+class
+Economy     206666
+Business     93487
+
+departure_time dağılımı:
+departure_time
+Morning          71146
+Early_Morning    66790
+Evening          65102
+Night            48015
+Afternoon        47794
+Late_Night        1306
+
+Farklı uçuş kodu sayısı: 1561
+
+duration IQR: Q1=6.83, Q3=16.17, üst sınır=30.18 sa, aykırı sayısı=2110 (%0.70)
