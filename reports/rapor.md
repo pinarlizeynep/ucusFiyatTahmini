@@ -2,7 +2,8 @@
 
 **Ders:** Makine Öğrenmesine Giriş\
 **Öğrenci:** Zeynep Pınarlı — 1306220076\
-**Kod:** bu repo (çalıştırma adımları README'de)
+**Kod:** bu repo (çalıştırma adımları README'de)\
+**Canlı uygulama:** https://ucusfiyattahmini-fjzabdzfvk2ftjffqkdcxa.streamlit.app/
 
 ---
 
@@ -213,7 +214,8 @@ yaklaşık e^2,03 ≈ **7,6 kat** daha pahalı; AirAsia diğer havayollarına g�
 
 ## 7. Web uygulaması
 
-Kod: `app/app.py`. Çalıştırma: `streamlit run app/app.py`.
+Kod: `app/app.py`. Çalıştırma: `streamlit run app/app.py`.\
+Canlı uygulama (Streamlit Community Cloud): https://ucusfiyattahmini-fjzabdzfvk2ftjffqkdcxa.streamlit.app/
 
 <!-- Ekran görüntüsü: uygulamayı çalıştırıp reports/app.png olarak kaydet ve bu satırı ![Uygulama](app.png) ile değiştir -->
 

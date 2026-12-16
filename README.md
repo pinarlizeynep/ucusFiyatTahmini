@@ -16,6 +16,8 @@ karşılaştırıldı ve en iyi model bir web uygulamasında kullanıldı.
 — Hindistan'ın 6 büyük şehri arasındaki iç hat uçuşları, 2022 Şubat-Mart, yaklaşık 300 bin satır.
 Projede `Clean_Dataset.csv` dosyası kullanıldı.
 
+**Canlı uygulama:** https://ucusfiyattahmini-fjzabdzfvk2ftjffqkdcxa.streamlit.app/
+
 Ayrıntılı açıklama: [Proje raporu](reports/rapor.md)
 
 ## Klasör yapısı
